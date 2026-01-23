@@ -1,0 +1,35 @@
+# ESP-IDF build directories
+build/
+managed_components/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# Config artifacts
+sdkconfig.old
+sdkconfig.defaults
+sdkconfig.ci
+sdkconfig.ci.dualchannel
+
+# VSCode extension
+.vscode/
+.vscode/**
+.devcontainer
+
+# Python virtualenv
+venv/
+.env/
+
+# Logs
+*.log
+
+# System junk
+.DS_Store
+Thumbs.db
+
+# Formatting
+.clang-format
+.clangd
+
+# Dependencies
+dependencies.lock
