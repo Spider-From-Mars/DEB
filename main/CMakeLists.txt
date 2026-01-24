@@ -1,4 +1,4 @@
-idf_component_register(SRCS
+idf_component_register(SRCS "main.cpp" "adc.cpp"
                     INCLUDE_DIRS "."
-                    PRIV_REQUIRES esp_timer
+                    REQUIRES esp_adc
                     )
