@@ -3,10 +3,15 @@
 
 class ADCDriver {
   public:
+    static ADCDriver& get_instance();
+
+    ADCDriver(const ADCDriver&) = delete;
+    ADCDriver& operator=(const ADCDriver&) = delete;
+
+  private:
     ADCDriver();
     ~ADCDriver();
 
-  private:
     adc_oneshot_unit_handle_t adc1_handle;
     adc_cali_handle_t adc1_cali_handle;
     bool do_calibration {false};

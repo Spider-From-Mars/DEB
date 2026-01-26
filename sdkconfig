@@ -1030,15 +1030,6 @@ CONFIG_PARTITION_TABLE_MD5=y
 # end of Partition Table
 
 #
-# ADC Settings
-#
-# default:
-CONFIG_ADC1_CHAN0=5
-# default:
-CONFIG_ADC1_CHAN1=6
-# end of ADC Settings
-
-#
 # Compiler options
 #
 # default:

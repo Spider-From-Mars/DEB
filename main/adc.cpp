@@ -6,6 +6,12 @@
 
 static const char *TAG = "ADC";
 
+ADCDriver &ADCDriver::get_instance() {
+    static ADCDriver instance{};
+
+    return instance;
+}
+
 ADCDriver::ADCDriver() {
     create_unit();
     configure_unit();
