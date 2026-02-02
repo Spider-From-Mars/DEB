@@ -1030,6 +1030,19 @@ CONFIG_PARTITION_TABLE_MD5=y
 # end of Partition Table
 
 #
+# MIDI Wheel Calibration
+#
+# default:
+CONFIG_ADC_RAW_MIN=150
+# default:
+CONFIG_ADC_RAW_MAX=3950
+# default:
+CONFIG_ADC_MV_MIN=120
+# default:
+CONFIG_ADC_MV_MAX=3100
+# end of MIDI Wheel Calibration
+
+#
 # Compiler options
 #
 # default:
