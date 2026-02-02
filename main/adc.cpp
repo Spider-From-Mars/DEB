@@ -43,8 +43,8 @@ void ADCDriver::configure_unit() {
         .bitwidth = ADC_BITWIDTH_DEFAULT,
     };
 
-    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, ADC_CHANNEL_5, &config));
-    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, ADC_CHANNEL_6, &config));
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, ADC_MOD_CHAN, &config));
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, ADC_PITCH_CHAN, &config));
 
     ESP_LOGI(TAG, "Configurated unit channels");
 }
@@ -52,7 +52,7 @@ void ADCDriver::configure_unit() {
 bool ADCDriver::adc_calibration_init() {
     adc_cali_curve_fitting_config_t cali_config = {
         .unit_id = ADC_UNIT_1,
-        .chan = ADC_CHANNEL_5,
+        .chan = ADC_MOD_CHAN,
         .atten = ADC_ATTEN_DB_12,
         .bitwidth = ADC_BITWIDTH_DEFAULT,
     };
@@ -103,7 +103,7 @@ int ADCDriver::map_modulation(float input_value, int in_min, int in_max) {
 int ADCDriver::get_modulation_midi_value() {
     int adc_raw{0};
 
-    if (adc_oneshot_read(adc1_handle, ADC_CHANNEL_5, &adc_raw) != ESP_OK) {
+    if (adc_oneshot_read(adc1_handle, ADC_MOD_CHAN, &adc_raw) != ESP_OK) {
         return last_modulation_value;
     }
 

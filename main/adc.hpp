@@ -22,6 +22,11 @@ class ADCDriver {
     static float filter(float input_value);
     static int map_modulation(float input_value, int in_min, int in_max);
 
+    struct {
+        adc_channel_t ADC_MOD_CHAN = ADC_CHANNEL_5;
+        adc_channel_t ADC_PITCH_CHAN = ADC_CHANNEL_6;
+    };
+
     adc_oneshot_unit_handle_t adc1_handle;
     adc_cali_handle_t adc1_cali_handle;
 
