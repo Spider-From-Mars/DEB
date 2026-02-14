@@ -1043,6 +1043,15 @@ CONFIG_ADC_MV_MAX=3100
 # end of MIDI Wheel Calibration
 
 #
+# ADC parameters
+#
+# default:
+CONFIG_ADC1_MOD_CHAN=6
+# default:
+CONFIG_ADC1_PITCH_CHAN=7
+# end of ADC parameters
+
+#
 # Compiler options
 #
 # default:

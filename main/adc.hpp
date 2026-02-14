@@ -1,3 +1,5 @@
+#include <utility>
+
 #include <esp_adc/adc_cali_scheme.h>
 #include <esp_adc/adc_oneshot.h>
 
@@ -8,7 +10,8 @@ class ADCDriver {
     ADCDriver(const ADCDriver &) = delete;
     ADCDriver &operator=(const ADCDriver &) = delete;
 
-    int get_modulation_midi_value();
+    float read_adc(adc_channel_t channel);
+    std::pair<int, int> get_adc_range() const { return std::pair{adc_min, adc_max}; };
 
   private:
     ADCDriver();
@@ -20,7 +23,6 @@ class ADCDriver {
 
     int get_calibrated_value(int adc_raw, bool &is_calibrated);
     static float filter(float input_value);
-    static int map_modulation(float input_value, int in_min, int in_max);
 
     struct {
         adc_channel_t ADC_MOD_CHAN = ADC_CHANNEL_5;
@@ -31,5 +33,5 @@ class ADCDriver {
     adc_cali_handle_t adc1_cali_handle;
 
     bool do_calibration{false};
-    int last_modulation_value{0};
+    int adc_min{CONFIG_ADC_MV_MIN}, adc_max{CONFIG_ADC_RAW_MAX};
 };

@@ -89,22 +89,11 @@ float ADCDriver::filter(float input_value) {
     return filtered_value;
 }
 
-int ADCDriver::map_modulation(float input_value, int in_min, int in_max) {
-    static constexpr int OUT_MAX{127};
-
-    if (input_value <= in_min)
-        return 0;
-    else if (input_value >= in_max)
-        return OUT_MAX;
-
-    return static_cast<int>((input_value - in_min) * OUT_MAX / (in_max - in_min));
-}
-
-int ADCDriver::get_modulation_midi_value() {
+float ADCDriver::read_adc(adc_channel_t channel) {
     int adc_raw{0};
 
-    if (adc_oneshot_read(adc1_handle, ADC_MOD_CHAN, &adc_raw) != ESP_OK) {
-        return last_modulation_value;
+    if (adc_oneshot_read(adc1_handle, channel, &adc_raw) != ESP_OK) {
+        return -1;
     }
 
     auto value_to_process = static_cast<float>(adc_raw);
@@ -114,14 +103,8 @@ int ADCDriver::get_modulation_midi_value() {
         value_to_process = static_cast<float>(get_calibrated_value(adc_raw, is_value_calibrated));
     }
 
-    auto filtered_value = filter(value_to_process);
+    adc_min = is_value_calibrated ? CONFIG_ADC_MV_MIN : CONFIG_ADC_RAW_MIN;
+    adc_max = is_value_calibrated ? CONFIG_ADC_MV_MAX : CONFIG_ADC_RAW_MAX;
 
-    const int in_min = is_value_calibrated ? CONFIG_ADC_MV_MIN : CONFIG_ADC_RAW_MIN;
-    const int in_max = is_value_calibrated ? CONFIG_ADC_MV_MAX : CONFIG_ADC_RAW_MAX;
-
-    int midi_value = map_modulation(filtered_value, in_min, in_max);
-
-    last_modulation_value = midi_value;
-
-    return midi_value;
+    return filter(value_to_process);
 }

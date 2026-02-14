@@ -33,3 +33,6 @@ Thumbs.db
 
 # Dependencies
 dependencies.lock
+
+# Temp
+notes.txt
