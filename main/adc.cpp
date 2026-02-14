@@ -82,7 +82,7 @@ int ADCDriver::get_calibrated_value(int adc_raw, bool &is_calibrated) {
 
 float ADCDriver::filter(float input_value) {
     static float filtered_value{0};
-    constexpr float alpha{0.1};
+    static const float alpha{0.1};
 
     filtered_value = (alpha * input_value) + (1.f - alpha) * filtered_value;
 
