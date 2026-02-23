@@ -2,6 +2,16 @@
 
 #include "midi_processor.hpp"
 
+float EMAFilter::process(float new_value) {
+    if (!is_initialized) {
+        filtered_value = new_value;
+        is_initialized = true;
+    }
+    filtered_value = (alpha * new_value) + (1.f - alpha) * filtered_value;
+
+    return filtered_value;
+}
+
 AnalogMidiProcessor::AnalogMidiProcessor() { midi_queue = xQueueCreate(10, sizeof(MidiMessage)); }
 
 int AnalogMidiProcessor::map_to_range(
@@ -16,10 +26,11 @@ int AnalogMidiProcessor::map_to_range(
 }
 
 void AnalogMidiProcessor::update_modulation_midi_value() {
-    auto adc_value = adc.read_adc(adc.ADC_MOD_CHAN);
+    float adc_value = adc.read(adc.ADC_MOD_CHAN);
     if (adc_value < 0)
         return;
 
+    adc_value = modulation_filter.process(adc_value);
     auto adc_range = adc.get_adc_range();
     modulation_value = map_to_range(adc_value, adc_range.first, adc_range.second, 0, 127);
 }

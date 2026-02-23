@@ -80,31 +80,20 @@ int ADCDriver::get_calibrated_value(int adc_raw, bool &is_calibrated) {
     return adc_raw;
 }
 
-float ADCDriver::filter(float input_value) {
-    static float filtered_value{0};
-    static const float alpha{0.1};
+int ADCDriver::read(adc_channel_t channel) {
+    int value_to_process{0};
 
-    filtered_value = (alpha * input_value) + (1.f - alpha) * filtered_value;
-
-    return filtered_value;
-}
-
-float ADCDriver::read_adc(adc_channel_t channel) {
-    int adc_raw{0};
-
-    if (adc_oneshot_read(adc1_handle, channel, &adc_raw) != ESP_OK) {
+    if (adc_oneshot_read(adc1_handle, channel, &value_to_process) != ESP_OK) {
         return -1;
     }
 
-    auto value_to_process = static_cast<float>(adc_raw);
     bool is_value_calibrated{false};
-
     if (do_calibration) {
-        value_to_process = static_cast<float>(get_calibrated_value(adc_raw, is_value_calibrated));
+        value_to_process = get_calibrated_value(value_to_process, is_value_calibrated);
     }
 
     adc_min = is_value_calibrated ? CONFIG_ADC_MV_MIN : CONFIG_ADC_RAW_MIN;
     adc_max = is_value_calibrated ? CONFIG_ADC_MV_MAX : CONFIG_ADC_RAW_MAX;
 
-    return filter(value_to_process);
+    return value_to_process;
 }

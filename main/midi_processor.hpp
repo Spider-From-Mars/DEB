@@ -9,6 +9,22 @@ struct MidiMessage {
     int value;
 };
 
+class EMAFilter {
+  public:
+    EMAFilter(float _alpha) : alpha{_alpha} {};
+
+    /**
+     * Применяет экспоненциальное скользящее среднее (EMA) для фильтрации шума АЦП.
+     * @param new_value Значение для фильтрации.
+     * @return Отфильтрованное значение.
+     */
+    float process(float new_value);
+
+  private:
+    float filtered_value{0}, alpha{0};
+    bool is_initialized {false};
+};
+
 class AnalogMidiProcessor {
   public:
     AnalogMidiProcessor();
@@ -23,6 +39,7 @@ class AnalogMidiProcessor {
 
     QueueHandle_t midi_queue{NULL};
     ADCDriver &adc{ADCDriver::get_instance()};
+    EMAFilter modulation_filter {0.1};
 
     static constexpr int DEADZONE{20}, MIDI_CENTER{8192}, MIDI_MAX{16383};
     int modulation_value{127};

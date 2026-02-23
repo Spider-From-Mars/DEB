@@ -1,3 +1,5 @@
+#pragma once
+
 #include <utility>
 
 #include <esp_adc/adc_cali_scheme.h>
@@ -26,7 +28,7 @@ class ADCDriver {
      * @param channel Канал АЦП, с которого следует прочитать значение.
      * @return При успешном чтении – обработанное значение АЦП в мВ или в единицах АЦП, иначе -1.
      */
-    float read_adc(adc_channel_t channel);
+    int read(adc_channel_t channel);
     /**
      * @return Текущие пределы значений АЦП.
      */
@@ -65,12 +67,6 @@ class ADCDriver {
      * @return При отсутствии ошибок – откалиброванное значение в мВ, иначе входное значение.
      */
     int get_calibrated_value(int adc_raw, bool &is_calibrated);
-    /**
-     * Применяет экспоненциальное скользящее среднее (EMA) для фильтрации шума АЦП.
-     * @param input_value Значение для фильтрации.
-     * @return Отфильтрованное значение.
-     */
-    static float filter(float input_value);
 
     adc_oneshot_unit_handle_t adc1_handle;
     adc_cali_handle_t adc1_cali_handle;
