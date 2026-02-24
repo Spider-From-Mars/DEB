@@ -35,9 +35,31 @@ void AnalogMidiProcessor::update_modulation_midi_value() {
     modulation_value = map_to_range(adc_value, adc_range.first, adc_range.second, 0, 127);
 }
 
-void AnalogMidiProcessor::update_pitch_midi_value() {}
+void AnalogMidiProcessor::update_pitch_midi_value() {
+    float adc_value = adc.read(adc.ADC_PITCH_CHAN);
+    if (adc_value < 0)
+        return;
+
+    adc_value = pitch_filter.process(adc_value);
+    auto adc_range = adc.get_adc_range();
+
+    static constexpr int WHEEL_DEADZONE{20}, MIDI_CENTER{8192}, MIDI_MAX{16383}, WHEEL_CENTER{2047};
+
+    if (adc_value > (WHEEL_CENTER - WHEEL_DEADZONE) &&
+        adc_value < (WHEEL_CENTER + WHEEL_DEADZONE)) {
+        pitch_value = MIDI_CENTER;
+    } else if (adc_value < WHEEL_CENTER) {
+        pitch_value = map_to_range(
+            adc_value, adc_range.first, adc_range.second - WHEEL_DEADZONE, 0, MIDI_CENTER
+        );
+    } else {
+        pitch_value = map_to_range(
+            adc_value, adc_range.first + WHEEL_DEADZONE, adc_range.second, MIDI_CENTER, MIDI_MAX
+        );
+    }
+}
 
 void AnalogMidiProcessor::process() {
     update_modulation_midi_value();
-    ESP_LOGI("AnalogMidiProcessor", "Current Mod Value: %d", modulation_value);
+    update_pitch_midi_value();
 }
