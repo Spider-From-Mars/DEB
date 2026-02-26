@@ -5,8 +5,13 @@
 
 #include "adc.hpp"
 
+enum class MidiType : uint8_t { ControlChange = 0xB0, PitchBend = 0xE0 };
+
 struct MidiMessage {
-    int value;
+    MidiType type;     // Тип сообщения (CC или Pitch Bend)
+    uint8_t channel;   // MIDI канал (обычно 0-15, что соответствует 1-16)
+    uint8_t param_num; // Номер контроллера (для модуляции это 1)
+    uint16_t value;    // Само значение (7 бит для CC или 14 бит для Pitch)
 };
 
 class EMAFilter {
@@ -28,8 +33,10 @@ class EMAFilter {
 class AnalogMidiProcessor {
   public:
     AnalogMidiProcessor();
-    const QueueHandle_t &get_queue() const { return midi_queue; }
-    void process();
+
+    int get_modulation_value() const { return modulation_value; }
+    int get_pitch_value() const { return pitch_value; }
+    void update();
 
     static int map_to_range(float input_value, int in_min, int in_max, int out_min, int out_max);
 
@@ -37,10 +44,8 @@ class AnalogMidiProcessor {
     void update_modulation_midi_value();
     void update_pitch_midi_value();
 
-    QueueHandle_t midi_queue{NULL};
     ADCDriver &adc{ADCDriver::get_instance()};
     EMAFilter modulation_filter{0.1}, pitch_filter{0.08};
 
-    static constexpr int DEADZONE{20}, MIDI_CENTER{8192}, MIDI_MAX{16383};
     int modulation_value{127}, pitch_value{0};
 };

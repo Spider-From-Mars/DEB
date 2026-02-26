@@ -12,7 +12,7 @@ float EMAFilter::process(float new_value) {
     return filtered_value;
 }
 
-AnalogMidiProcessor::AnalogMidiProcessor() { midi_queue = xQueueCreate(10, sizeof(MidiMessage)); }
+AnalogMidiProcessor::AnalogMidiProcessor() {}
 
 int AnalogMidiProcessor::map_to_range(
     float input_value, int in_min, int in_max, int out_min, int out_max
@@ -59,7 +59,7 @@ void AnalogMidiProcessor::update_pitch_midi_value() {
     }
 }
 
-void AnalogMidiProcessor::process() {
+void AnalogMidiProcessor::update() {
     update_modulation_midi_value();
     update_pitch_midi_value();
 }
