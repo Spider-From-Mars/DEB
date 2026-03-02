@@ -39,8 +39,26 @@ void midi_producer_task(void *pvParametes) {
     }
 }
 
+void midi_consumer_task(void *pvParameters) {
+    ESP_LOGI(TAG, "Midi consumer task started");
+
+    MidiMessage incoming;
+
+    while (true) {
+        if (xQueueReceive(midi_queue, &incoming, portMAX_DELAY)) {
+            if (incoming.type == MidiType::ControlChange) {
+                // Вызываем функцию TinyUSB: tusb_midi_packet_write(..., status | channel,
+                // param_num, value)
+            } else if (incoming.type == MidiType::PitchBend) {
+                // У питча значение 14 бит делится на LSB и MSB
+            }
+        }
+    }
+}
+
 extern "C" void app_main(void) {
     ESP_LOGI(TAG, "Initializing...");
 
     xTaskCreate(midi_producer_task, "midi_producer_task", 4096, NULL, 5, NULL);
+    xTaskCreate(midi_consumer_task, "midi_consumer_task", 4096, NULL, 6, NULL);
 }
