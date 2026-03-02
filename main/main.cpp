@@ -4,6 +4,7 @@
 #include <freertos/task.h>
 
 #include "midi_processor.hpp"
+#include "usb.hpp"
 
 static const char *TAG = "MAIN";
 
@@ -46,12 +47,7 @@ void midi_consumer_task(void *pvParameters) {
 
     while (true) {
         if (xQueueReceive(midi_queue, &incoming, portMAX_DELAY)) {
-            if (incoming.type == MidiType::ControlChange) {
-                // Вызываем функцию TinyUSB: tusb_midi_packet_write(..., status | channel,
-                // param_num, value)
-            } else if (incoming.type == MidiType::PitchBend) {
-                // У питча значение 14 бит делится на LSB и MSB
-            }
+            send_midi_to_usb(incoming);
         }
     }
 }
@@ -59,6 +55,9 @@ void midi_consumer_task(void *pvParameters) {
 extern "C" void app_main(void) {
     ESP_LOGI(TAG, "Initializing...");
 
-    xTaskCreate(midi_producer_task, "midi_producer_task", 4096, NULL, 5, NULL);
+    init_usb();
+
+    xTaskCreate(usb_service_task, "usb_service_task", 2048, NULL, 7, NULL);
     xTaskCreate(midi_consumer_task, "midi_consumer_task", 4096, NULL, 6, NULL);
+    xTaskCreate(midi_producer_task, "midi_producer_task", 4096, NULL, 5, NULL);
 }
