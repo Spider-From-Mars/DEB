@@ -17,6 +17,8 @@ void init_usb() {
 }
 
 void usb_service_task(void *pvParameters) {
+    ESP_LOGI(TAG, "USB service task started");
+
     while (true) {
         if (xSemaphoreTake(usb_mutex, pdMS_TO_TICKS(10)) == pdTRUE) {
             tud_task();

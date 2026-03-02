@@ -11,7 +11,7 @@ static const char *TAG = "MAIN";
 static QueueHandle_t midi_queue = xQueueCreate(10, sizeof(MidiMessage));
 
 void midi_producer_task(void *pvParametes) {
-    ESP_LOGI(TAG, "Midi producer task started");
+    ESP_LOGI(TAG, "MIDI producer task started");
 
     AnalogMidiProcessor processor{};
     MidiMessage mod_msg{MidiType::ControlChange, 0, 1, 0};
@@ -41,7 +41,7 @@ void midi_producer_task(void *pvParametes) {
 }
 
 void midi_consumer_task(void *pvParameters) {
-    ESP_LOGI(TAG, "Midi consumer task started");
+    ESP_LOGI(TAG, "MIDI consumer task started");
 
     MidiMessage incoming;
 
