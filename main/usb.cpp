@@ -37,19 +37,22 @@ void usb_service_task(void *pvParameters) {
 
 void send_midi_to_usb(const MidiMessage &incoming) {
     static constexpr uint8_t MIDI_7BIT_MASK = 0x7F;
-    
+
     uint8_t midi_msg[3];
 
     if (xSemaphoreTake(usb_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
         if (tud_midi_mounted()) {
             midi_msg[0] = static_cast<uint8_t>(incoming.type) | incoming.channel;
 
-            if (incoming.type == MidiType::ControlChange) {
+            switch (incoming.type) {
+            case MidiType::ControlChange: {
                 midi_msg[1] = incoming.param_num & MIDI_7BIT_MASK;
                 midi_msg[2] = incoming.value & MIDI_7BIT_MASK;
-            } else if (incoming.type == MidiType::PitchBend) {
+            };
+            case MidiType::PitchBend: {
                 midi_msg[1] = incoming.value & MIDI_7BIT_MASK;
                 midi_msg[2] = (incoming.value >> 7) & MIDI_7BIT_MASK;
+            }
             }
 
             tud_midi_stream_write(0, midi_msg, 3);
