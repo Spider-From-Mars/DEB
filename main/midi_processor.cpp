@@ -43,19 +43,18 @@ void AnalogMidiProcessor::update_pitch_midi_value() {
     adc_value = pitch_filter.process(adc_value);
     auto adc_range = adc.get_adc_range();
 
-    static constexpr int WHEEL_DEADZONE{20}, MIDI_CENTER{8192}, MIDI_MAX{16383}, WHEEL_CENTER{2047};
+    static constexpr int WHEEL_DEADZONE{40}, MIDI_CENTER{8192}, MIDI_MAX{16383};
+    const int WHEEL_CENTER = (adc_range.first + adc_range.second) / 2;
 
-    if (adc_value > (WHEEL_CENTER - WHEEL_DEADZONE) &&
-        adc_value < (WHEEL_CENTER + WHEEL_DEADZONE)) {
-        pitch_value = MIDI_CENTER;
-    } else if (adc_value < WHEEL_CENTER) {
+    if (adc_value < (WHEEL_CENTER - WHEEL_DEADZONE)) {
+        pitch_value =
+            map_to_range(adc_value, adc_range.first, WHEEL_CENTER - WHEEL_DEADZONE, 0, MIDI_CENTER);
+    } else if (adc_value > (WHEEL_CENTER + WHEEL_DEADZONE)) {
         pitch_value = map_to_range(
-            adc_value, adc_range.first, adc_range.second - WHEEL_DEADZONE, 0, MIDI_CENTER
+            adc_value, WHEEL_CENTER + WHEEL_DEADZONE, adc_range.second, MIDI_CENTER, MIDI_MAX
         );
     } else {
-        pitch_value = map_to_range(
-            adc_value, adc_range.first + WHEEL_DEADZONE, adc_range.second, MIDI_CENTER, MIDI_MAX
-        );
+        pitch_value = MIDI_CENTER;
     }
 }
 
