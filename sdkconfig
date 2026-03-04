@@ -695,7 +695,7 @@ CONFIG_IDF_TARGET_ARCH="xtensa"
 # default:
 CONFIG_IDF_TARGET="esp32s3"
 # default:
-CONFIG_IDF_INIT_VERSION="6.1.0"
+CONFIG_IDF_INIT_VERSION="$IDF_INIT_VERSION"
 # default:
 CONFIG_IDF_TARGET_ESP32S3=y
 # default:
@@ -1119,18 +1119,6 @@ CONFIG_COMPILER_CXX_GLIBCXX_CONSTEXPR_NO_CHANGE=y
 
 #
 # Component config
-#
-
-#
-# !!! MINIMAL_BUILD is enabled !!!
-#
-
-#
-# Only common components and those transitively required by the main component are listed
-#
-
-#
-# If a component configuration is missing, please add it to the main component's requirements
 #
 
 #
@@ -3006,10 +2994,8 @@ CONFIG_TINYUSB_DESC_USE_ESPRESSIF_VID=y
 CONFIG_TINYUSB_DESC_USE_DEFAULT_PID=y
 # default:
 CONFIG_TINYUSB_DESC_BCD_DEVICE=0x0100
-# default:
-CONFIG_TINYUSB_DESC_MANUFACTURER_STRING="Espressif Systems"
-# default:
-CONFIG_TINYUSB_DESC_PRODUCT_STRING="Espressif Device"
+CONFIG_TINYUSB_DESC_MANUFACTURER_STRING="Hamlet, inc."
+CONFIG_TINYUSB_DESC_PRODUCT_STRING="DEB"
 # default:
 CONFIG_TINYUSB_DESC_SERIAL_STRING="123456"
 # end of Descriptor configuration
