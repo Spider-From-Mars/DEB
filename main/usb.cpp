@@ -10,6 +10,8 @@ static const char *TAG = "USB";
 
 static SemaphoreHandle_t usb_mutex = xSemaphoreCreateMutex();
 
+#define TUSB_DESCRIPTOR_TOTAL_LEN (TUD_CONFIG_DESC_LEN + CFG_TUD_MIDI * TUD_MIDI_DESC_LEN)
+
 enum InterfaceCount {
 #if CFG_TUD_MIDI
     ITF_NUM_MIDI = 0,       // Audio Control Interface
@@ -25,18 +27,16 @@ enum Endpoints {
 #endif
 };
 
+static const uint8_t s_midi_cfg_desc[] = {
+    // Configuration number, interface count, string index, total length, attribute, power in mA
+    TUD_CONFIG_DESCRIPTOR(1, ITF_COUNT, 0, TUSB_DESCRIPTOR_TOTAL_LEN, 0, 100),
+
+    // Interface number, string index, EP Out & EP In address, EP size
+    TUD_MIDI_DESCRIPTOR(ITF_NUM_MIDI, 4, EPNUM_MIDI, (0x80 | EPNUM_MIDI), 64),
+};
+
 void init_usb() {
     ESP_LOGI(TAG, "USB initialization");
-
-    constexpr auto TUSB_DESCRIPTOR_TOTAL_LEN =
-        TUD_CONFIG_DESC_LEN + CFG_TUD_MIDI * TUD_MIDI_DESC_LEN;
-    const uint8_t s_midi_cfg_desc[] = {
-        // Configuration number, interface count, string index, total length, attribute, power in mA
-        TUD_CONFIG_DESCRIPTOR(1, ITF_COUNT, 0, TUSB_DESCRIPTOR_TOTAL_LEN, 0, 100),
-
-        // Interface number, string index, EP Out & EP In address, EP size
-        TUD_MIDI_DESCRIPTOR(ITF_NUM_MIDI, 4, EPNUM_MIDI, (0x80 | EPNUM_MIDI), 64),
-    };
 
     tinyusb_config_t tusb_cfg = TINYUSB_DEFAULT_CONFIG();
     tusb_cfg.descriptor.full_speed_config = s_midi_cfg_desc;
