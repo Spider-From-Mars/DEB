@@ -4,8 +4,6 @@
 #include <esp_gap_ble_api.h>
 #include <esp_gatts_api.h>
 
-static uint8_t current_midi_value[20]{};
-
 namespace AttributeTableDeclaration {
 constexpr int CHAR_DECLARATION_SIZE{sizeof(uint8_t)};
 constexpr uint16_t PRIMARY_SERVICE_UUID{ESP_GATT_UUID_PRI_SERVICE};
@@ -78,10 +76,7 @@ const esp_gatts_attr_db_t db[MIDI_IDX_NB] = {
 
     // MIDI Data I/O Characteristic Value
     {{ESP_GATT_AUTO_RSP},
-     {ESP_UUID_LEN_128, (uint8_t *)char_uuid, ESP_GATT_PERM_READ,
-      sizeof(current_midi_value),
-      sizeof(current_midi_value),
-      (uint8_t *)current_midi_value}},
+     {ESP_UUID_LEN_128, (uint8_t *)char_uuid, ESP_GATT_PERM_READ, 100, 0, NULL}},
 
     // MIDI Data I/O CCCD
     {{ESP_GATT_AUTO_RSP},
