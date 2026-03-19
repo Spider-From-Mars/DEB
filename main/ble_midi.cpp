@@ -30,6 +30,8 @@ static uint8_t raw_adv_data[] = {
 // static uint8_t current_midi_value[20] {0};
 static uint16_t profile_handle_table[MidiApp::Gatts::Service::MIDI_IDX_NB];
 
+static ClientConnection connected_client{};
+
 void BleSecurityConfig::apply() {
     esp_ble_gap_set_security_param(ESP_BLE_SM_AUTHEN_REQ_MODE, &auth_req, sizeof(auth_req));
     esp_ble_gap_set_security_param(ESP_BLE_SM_IOCAP_MODE, &io_cap, sizeof(io_cap));
@@ -175,12 +177,22 @@ void gatts_profile_event_handler(
             );
         }
 
+        connected_client.conn_id = param->connect.conn_id;
+        connected_client.gatts_if = gatts_if;
+        connected_client.notifications_enabled = false;
+        connected_client.connection_start_time_ms = esp_log_timestamp();
+
         break;
     }
 
     case ESP_GATTS_DISCONNECT_EVT: {
         ESP_LOGI(TAG, "ESP_GATTS_DISCONNECT_EVT, disconnect reason 0x%x", param->disconnect.reason);
+
+        connected_client.conn_id = 0;
+        connected_client.notifications_enabled = false;
+
         esp_ble_gap_ext_adv_start(Advertising::NUM_EXT_ADV_SET, &adv_instances[0]);
+
         break;
     }
 
@@ -203,6 +215,34 @@ void gatts_profile_event_handler(
             }
         } else {
             ESP_LOGE(TAG, "create attribute table failed, error code = %x", param->create.status);
+        }
+
+        break;
+    }
+
+    case ESP_GATTS_WRITE_EVT: {
+        ESP_LOGI(
+            TAG, "WRITE_EVT, conn_id %d, trans_id %" PRIu32 ", handle %d, len %d, need_rsp %d",
+            param->write.conn_id, param->write.trans_id, param->write.handle, param->write.len,
+            param->write.need_rsp
+        );
+
+        if (param->write.handle == profile_handle_table[MidiApp::Gatts::Service::IDX_MIDI_CCC] &&
+            param->write.len == 2) {
+            uint16_t cccd_val = (param->write.value[1] << 8) | param->write.value[0];
+            if (cccd_val == 0x0001) {
+                ESP_LOGI(TAG, "Notifications ENABLED for MIDI Data");
+                connected_client.notifications_enabled = true;
+            } else if (cccd_val == 0x0000) {
+                ESP_LOGI(TAG, "Notifications DISABLED for MIDI Data");
+                connected_client.notifications_enabled = false;
+            } else {
+                ESP_LOGE(TAG, "Invalid CCCD value: 0x%04x", cccd_val);
+            }
+        } else if (param->write.handle ==
+                   profile_handle_table[MidiApp::Gatts::Service::IDX_MIDI_VAL]) {
+            ESP_LOGI(TAG, "MIDI Data received from host:");
+            ESP_LOG_BUFFER_HEX(TAG, param->write.value, param->write.len);
         }
 
         break;
@@ -289,6 +329,7 @@ void gatts_event_handler(
         if (param->reg.status == ESP_GATT_OK) {
             midi_control_profile_tab[static_cast<int>(MidiApp::Gatts::MidiProfile::Main)].gatts_if =
                 gatts_if;
+            connected_client.gatts_if = gatts_if;
         } else {
             ESP_LOGI(
                 TAG, "Reg app failed, app_id %04x, status %d", param->reg.app_id, param->reg.status
@@ -303,5 +344,46 @@ void gatts_event_handler(
                 midi_control_profile_tab[idx].gatts_cb(event, gatts_if, param);
             }
         }
+    }
+}
+
+void send_midi_to_ble(const MidiMessage &incoming) {
+    if (!connected_client.notifications_enabled) {
+        ESP_LOGW(TAG, "Client not connected or notifications not enabled.");
+        return;
+    }
+
+    uint32_t current_time_ms = esp_log_timestamp();
+    uint32_t timestamp_ms =
+        (current_time_ms - connected_client.connection_start_time_ms) & 0x1FFF; // 13-bit timestamp
+
+    static constexpr uint8_t MIDI_7BIT_MASK = 0x7F;
+    static uint8_t midi_msg[5]; // Header + Timestamp Low + MIDI data
+    midi_msg[0] = 0x80 | ((timestamp_ms >> 7) & 0x3F);
+    midi_msg[1] = 0x80 | (timestamp_ms & 0x7F);
+    midi_msg[2] = static_cast<uint8_t>(incoming.type) | incoming.channel;
+
+    switch (incoming.type) {
+    case MidiType::ControlChange: {
+        midi_msg[3] = incoming.param_num & MIDI_7BIT_MASK;
+        midi_msg[4] = incoming.value & MIDI_7BIT_MASK;
+        break;
+    };
+    case MidiType::PitchBend: {
+        midi_msg[3] = incoming.value & MIDI_7BIT_MASK;
+        midi_msg[4] = (incoming.value >> 7) & MIDI_7BIT_MASK;
+        break;
+    }
+    }
+
+    esp_err_t ret = esp_ble_gatts_send_indicate(
+        midi_control_profile_tab[0].gatts_if, midi_control_profile_tab[0].conn_id,
+        profile_handle_table[MidiApp::Gatts::Service::IDX_MIDI_VAL], sizeof(midi_msg), midi_msg,
+        false
+    );
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Error sending MIDI notification: %s", esp_err_to_name(ret));
+    } else {
+        ESP_LOGI(TAG, "Sent MIDI packet, TS: %lu ms", timestamp_ms);
     }
 }

@@ -3,6 +3,7 @@
 #include <freertos/queue.h>
 #include <freertos/task.h>
 
+#include "ble_midi.hpp"
 #include "midi_processor.hpp"
 #include "usb.hpp"
 
@@ -34,7 +35,7 @@ void midi_producer_task(void *pvParametes) {
         processor.update();
 
         try_send_msg(old_mod_value, processor.get_modulation_value(), &mod_msg);
-        try_send_msg(old_pitch_value, processor.get_pitch_value(), &pitch_msg);
+        // try_send_msg(old_pitch_value, processor.get_pitch_value(), &pitch_msg);
 
         vTaskDelayUntil(&xLastWakeTime, xFrequency);
     }
@@ -47,7 +48,8 @@ void midi_consumer_task(void *pvParameters) {
 
     while (true) {
         if (xQueueReceive(midi_queue, &incoming, portMAX_DELAY)) {
-            send_midi_to_usb(incoming);
+            // send_midi_to_usb(incoming);
+            send_midi_to_ble(incoming);
         }
     }
 }
@@ -55,9 +57,10 @@ void midi_consumer_task(void *pvParameters) {
 extern "C" void app_main(void) {
     ESP_LOGI(TAG, "Initializing...");
 
-    init_usb();
+    // init_usb();
+    init_ble();
 
-    xTaskCreate(usb_service_task, "usb_service_task", 2048, NULL, 7, NULL);
+    // xTaskCreate(usb_service_task, "usb_service_task", 2048, NULL, 7, NULL);
     xTaskCreate(midi_consumer_task, "midi_consumer_task", 4096, NULL, 6, NULL);
     xTaskCreate(midi_producer_task, "midi_producer_task", 4096, NULL, 5, NULL);
 }
