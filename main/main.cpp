@@ -49,7 +49,7 @@ void midi_consumer_task(void *pvParameters) {
     while (true) {
         if (xQueueReceive(midi_queue, &incoming, portMAX_DELAY)) {
             // send_midi_to_usb(incoming);
-            send_midi_to_ble(incoming);
+            BleMidi::get_instance().send_midi(incoming);
         }
     }
 }
@@ -58,7 +58,10 @@ extern "C" void app_main(void) {
     ESP_LOGI(TAG, "Initializing...");
 
     // init_usb();
-    init_ble();
+    bool is_ble_inited = BleMidi::get_instance().init();
+    if (!is_ble_inited) {
+        ESP_LOGE(TAG, "Something went wrong during BLE initializing");
+    }
 
     // xTaskCreate(usb_service_task, "usb_service_task", 2048, NULL, 7, NULL);
     xTaskCreate(midi_consumer_task, "midi_consumer_task", 4096, NULL, 6, NULL);
