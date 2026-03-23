@@ -1043,6 +1043,13 @@ CONFIG_ADC_MV_MAX=2150
 # end of MIDI Wheel Calibration
 
 #
+# Mode (USB/BLE) switch
+#
+# default:
+CONFIG_MODE_SWICH_GPIO=10
+# end of Mode (USB/BLE) switch
+
+#
 # Compiler options
 #
 # default:

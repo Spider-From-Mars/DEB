@@ -1,15 +1,41 @@
+#include <driver/gpio.h>
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include <freertos/task.h>
 
 #include "ble_midi.hpp"
+#include "main.hpp"
 #include "midi_processor.hpp"
 #include "usb.hpp"
 
 static const char *TAG = "MAIN";
+static TX_MODE current_tx_mode = TX_MODE::USB;
 
 static QueueHandle_t midi_queue = xQueueCreate(10, sizeof(MidiMessage));
+
+TX_MODE get_tx_mode() {
+    const auto MODE_SWICH_GPIO = GPIO_NUM_10;
+
+    gpio_config_t io_conf{
+        .pin_bit_mask = 1ULL << MODE_SWICH_GPIO,
+        .mode = GPIO_MODE_INPUT,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE
+    };
+    gpio_config(&io_conf);
+
+    if (!gpio_get_level(MODE_SWICH_GPIO)) {
+        ESP_LOGI(TAG, "Using BLE mode");
+
+        return TX_MODE::BLE;
+    }
+
+    ESP_LOGI(TAG, "Using USB mode");
+
+    return TX_MODE::USB;
+}
 
 void midi_producer_task(void *pvParametes) {
     ESP_LOGI(TAG, "MIDI producer task started");
@@ -48,8 +74,17 @@ void midi_consumer_task(void *pvParameters) {
 
     while (true) {
         if (xQueueReceive(midi_queue, &incoming, portMAX_DELAY)) {
-            // send_midi_to_usb(incoming);
-            BleMidi::get_instance().send_midi(incoming);
+            // TODO: попробовать работать через указатель на функцию, которая будет посылать
+            // миди-сообщение (можно сделать функции-обертки для общей сигнатуры)
+            switch (current_tx_mode) {
+            case TX_MODE::BLE:
+                BleMidi::get_instance().send_midi(incoming);
+                break;
+
+            case TX_MODE::USB:
+                send_midi_to_usb(incoming);
+                break;
+            }
         }
     }
 }
@@ -57,13 +92,21 @@ void midi_consumer_task(void *pvParameters) {
 extern "C" void app_main(void) {
     ESP_LOGI(TAG, "Initializing...");
 
-    // init_usb();
-    bool is_ble_inited = BleMidi::get_instance().init();
-    if (!is_ble_inited) {
-        ESP_LOGE(TAG, "Something went wrong during BLE initializing");
+    current_tx_mode = get_tx_mode();
+
+    if (current_tx_mode == TX_MODE::BLE) {
+        bool is_ble_inited = BleMidi::get_instance().init();
+        if (!is_ble_inited) {
+            ESP_LOGE(TAG, "Something went wrong during BLE initializing, using USB mode instead");
+            current_tx_mode = TX_MODE::USB;
+        }
     }
 
-    // xTaskCreate(usb_service_task, "usb_service_task", 2048, NULL, 7, NULL);
+    if (current_tx_mode == TX_MODE::USB) {
+        init_usb();
+        xTaskCreate(usb_service_task, "usb_service_task", 2048, NULL, 7, NULL);
+    }
+
     xTaskCreate(midi_consumer_task, "midi_consumer_task", 4096, NULL, 6, NULL);
     xTaskCreate(midi_producer_task, "midi_producer_task", 4096, NULL, 5, NULL);
 }
