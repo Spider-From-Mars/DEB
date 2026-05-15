@@ -1,6 +1,5 @@
 #include <FreeRTOS.h>
 #include <esp_log.h>
-#include <nvs_flash.h>
 
 #include <esp_bt.h>
 #include <esp_bt_main.h>
@@ -81,18 +80,6 @@ namespace Advertising {
     };
 } // namespace Advertising
 
-esp_err_t init_flash() {
-    ESP_LOGI(TAG, "Init flash");
-
-    auto ret = nvs_flash_init();
-    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        ret = nvs_flash_init();
-    }
-
-    return ret;
-}
-
 BleMidi &BleMidi::get_instance() {
     static BleMidi instance{};
 
@@ -147,8 +134,6 @@ bool BleMidi::init() {
 
         return is_initialized;
     }
-
-    ESP_ERROR_CHECK(init_flash());
 
     auto ret = init_controller();
     ret = init_bluedroid();

@@ -45,8 +45,6 @@ namespace Advertising {
     constexpr int MAX_EVENTS{0};
 } // namespace Advertising
 
-esp_err_t init_flash();
-
 // Forward Declaration
 class MidiMessage;
 

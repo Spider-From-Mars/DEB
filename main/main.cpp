@@ -3,6 +3,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include <freertos/task.h>
+#include <nvs_flash.h>
 
 #include "ble_midi.hpp"
 #include "main.hpp"
@@ -35,6 +36,18 @@ TX_MODE get_tx_mode() {
     ESP_LOGI(TAG, "Using USB mode");
 
     return TX_MODE::USB;
+}
+
+esp_err_t init_flash() {
+    ESP_LOGI(TAG, "Init flash");
+
+    auto ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        ret = nvs_flash_init();
+    }
+
+    return ret;
 }
 
 void midi_producer_task(void *pvParametes) {
@@ -92,6 +105,10 @@ void midi_consumer_task(void *pvParameters) {
 extern "C" void app_main(void) {
     ESP_LOGI(TAG, "Initializing...");
 
+    if (init_flash()) {
+        ESP_LOGE(TAG, "Failed to init flash");
+        abort();
+    }
     current_tx_mode = get_tx_mode();
 
     if (current_tx_mode == TX_MODE::BLE) {
