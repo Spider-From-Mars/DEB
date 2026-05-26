@@ -1,4 +1,3 @@
-#include <esp_event.h>
 #include <esp_log.h>
 #include <esp_wifi.h>
 #include <freertos/FreeRTOS.h>
@@ -71,6 +70,7 @@ void WifiDriver::config() {
 
 esp_err_t WifiDriver::deinit() {
     is_planned_disconnect = true;
+
     esp_err_t ret;
     ret = esp_wifi_disconnect();
     if (ret && ret != ESP_ERR_WIFI_NOT_CONNECT) {
@@ -79,7 +79,7 @@ esp_err_t WifiDriver::deinit() {
 
     ret = esp_wifi_stop();
     if (ret == ESP_ERR_WIFI_NOT_INIT) {
-        ESP_LOGE(TAG, "Wi-Fi stack not initialized");
+        ESP_LOGE(TAG, "WiFi stack not initialized");
         return ret;
     }
 
@@ -154,7 +154,7 @@ void WifiDriver::handle_sta_event(void *arg, esp_event_base_t base, int32_t even
 }
 
 void WifiDriver::handle_dhcp_timeout(TimerHandle_t xTimer) {
-    ESP_LOGW(TAG, "DHCP timeout, restarting Wi-Fi connection");
+    ESP_LOGW(TAG, "DHCP timeout, restarting WiFi connection");
     esp_wifi_disconnect();
     esp_wifi_connect();
 }
