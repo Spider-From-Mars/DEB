@@ -34,5 +34,7 @@ Thumbs.db
 # Dependencies
 dependencies.lock
 
-# Temp
-notes.txt
+sdkconfig
+
+# Dev
+wifi_notes.txt
