@@ -8,9 +8,11 @@
 #include "ble_midi.hpp"
 #include "main.hpp"
 #include "midi_processor.hpp"
+#include "ota.hpp"
 #include "usb.hpp"
 
 static const char *TAG = "MAIN";
+static SemaphoreHandle_t ota_semaphore = xSemaphoreCreateBinary();
 static TX_MODE current_tx_mode = TX_MODE::USB;
 
 static QueueHandle_t midi_queue = xQueueCreate(10, sizeof(MidiMessage));
@@ -48,6 +50,14 @@ esp_err_t init_flash() {
     }
 
     return ret;
+}
+
+void ota_task(void *pvParameters) {
+    ESP_LOGI(TAG, "OTA update task started");
+    Ota::get_instance().update();
+
+    xSemaphoreGive(ota_semaphore);
+    vTaskDelete(NULL);
 }
 
 void midi_producer_task(void *pvParametes) {
@@ -109,6 +119,13 @@ extern "C" void app_main(void) {
         ESP_LOGE(TAG, "Failed to init flash");
         abort();
     }
+
+    xTaskCreate(ota_task, "ota_task", 8192, NULL, 8, NULL);
+
+    xSemaphoreTake(ota_semaphore, portMAX_DELAY);
+    // TODO: Добавить проверку состояния основных узлов системы
+    Ota::get_instance().mark_current_version_valid();
+
     current_tx_mode = get_tx_mode();
 
     if (current_tx_mode == TX_MODE::BLE) {

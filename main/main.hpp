@@ -8,5 +8,6 @@ enum class TX_MODE {
 TX_MODE get_tx_mode();
 esp_err_t init_flash();
 
+void ota_task(void* pvParameters);
 void midi_producer_task(void* pvParameters);
 void midi_consumer_task(void* pvParameters);
