@@ -61,7 +61,7 @@ esp_err_t WifiDriver::init() {
 
 void WifiDriver::config() {
     wifi_config_t current_cfg;
-    auto ret = esp_wifi_get_config(WIFI_IF_STA, &current_cfg);
+    esp_wifi_get_config(WIFI_IF_STA, &current_cfg);
 
     ESP_LOGI(TAG, "WiFi config found in NVS, SSID: %s", current_cfg.sta.ssid);
 
