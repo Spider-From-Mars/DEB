@@ -6,7 +6,7 @@
 
 #include "wifi.hpp"
 
-const char *TAG = "WIFI";
+static const char *TAG = "WIFI";
 
 WifiDriver &WifiDriver::get_instance() {
     static WifiDriver instance{};

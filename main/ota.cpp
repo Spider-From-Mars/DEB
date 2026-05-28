@@ -1,18 +1,17 @@
+#include <esp_crt_bundle.h>
 #include <esp_event.h>
-#include <esp_https_ota.h>
 #include <esp_log.h>
+#include <esp_netif_sntp.h>
 #include <esp_ota_ops.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/event_groups.h>
 #include <freertos/task.h>
-#include <esp_crt_bundle.h>
-#include <esp_netif_sntp.h>
 #include <string.h>
 
 #include "ota.hpp"
 #include "wifi.hpp"
 
-const char *TAG = "OTA";
+static const char *TAG = "OTA";
 
 Ota &Ota::get_instance() {
     static Ota instance{};
@@ -105,7 +104,7 @@ esp_err_t Ota::update() {
 
         return ret;
     }
-    
+
     while (true) {
         ret = esp_https_ota_perform(https_ota_handle);
         if (ret != ESP_ERR_HTTPS_OTA_IN_PROGRESS) {
