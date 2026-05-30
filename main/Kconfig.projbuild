@@ -33,7 +33,7 @@ endmenu
 menu "OTA Config"
     config FIRMWARE_URL
         string "Firmware upgrade url endpoint"
-        default "https://192.168.0.3:8070/hello_world.bin"
+        default "https://github.com/Spider-From-Mars/DEB/releases/latest/download/DEB.bin"
         help
             URL of server which hosts the firmware
             image.
