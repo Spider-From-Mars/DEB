@@ -52,28 +52,6 @@ esp_err_t init_flash() {
     return ret;
 }
 
-// void blink_led_task(void *pvParameters) {
-//     const auto LED_GPIO = GPIO_NUM_21;
-
-//     gpio_config_t io_conf{
-//         .pin_bit_mask = 1ULL << LED_GPIO,
-//         .mode = GPIO_MODE_OUTPUT,
-//         .pull_up_en = GPIO_PULLUP_DISABLE,
-//         .pull_down_en = GPIO_PULLDOWN_DISABLE,
-//         .intr_type = GPIO_INTR_DISABLE
-//     };
-//     gpio_config(&io_conf);
-
-//     TickType_t xLastWakeTime = xTaskGetTickCount();
-//     const TickType_t xFrequency = pdMS_TO_TICKS(1000);
-
-//     while (true) {
-//         gpio_set_level(LED_GPIO, 1);
-//         vTaskDelayUntil(&xLastWakeTime, xFrequency);
-//         gpio_set_level(LED_GPIO, 0);
-//     }
-// }
-
 void ota_task(void *pvParameters) {
     ESP_LOGI(TAG, "OTA update task started");
     Ota::get_instance().init();
@@ -145,7 +123,6 @@ extern "C" void app_main(void) {
     }
 
     xTaskCreate(ota_task, "ota_task", 8192, NULL, 8, NULL);
-
     xSemaphoreTake(ota_semaphore, portMAX_DELAY);
     // TODO: Добавить проверку состояния основных узлов системы
     Ota::get_instance().mark_current_version_valid();
@@ -165,7 +142,6 @@ extern "C" void app_main(void) {
         xTaskCreate(usb_service_task, "usb_service_task", 2048, NULL, 7, NULL);
     }
 
-    // xTaskCreate(blink_led_task, "blink_led_task", 2048, NULL, 3, NULL);
     xTaskCreate(midi_consumer_task, "midi_consumer_task", 4096, NULL, 6, NULL);
     xTaskCreate(midi_producer_task, "midi_producer_task", 4096, NULL, 5, NULL);
 }
