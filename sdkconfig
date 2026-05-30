@@ -1033,7 +1033,7 @@ CONFIG_ADC_MV_MAX=2150
 # OTA Config
 #
 # default:
-CONFIG_FIRMWARE_URL="https://192.168.0.3:8070/hello_world.bin"
+CONFIG_NEW_FIRMWARE_URL="https://github.com/Spider-From-Mars/DEB/releases/latest/download/DEB.bin"
 # default:
 CONFIG_OTA_ATTEMPTS=5
 # default:

@@ -31,7 +31,7 @@ menu "MIDI Wheel Calibration"
 endmenu
 
 menu "OTA Config"
-    config FIRMWARE_URL
+    config NEW_FIRMWARE_URL
         string "Firmware upgrade url endpoint"
         default "https://github.com/Spider-From-Mars/DEB/releases/latest/download/DEB.bin"
         help

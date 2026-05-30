@@ -46,7 +46,7 @@ Ota::~Ota() { WifiDriver::get_instance().deinit(); }
 void Ota::config_https() {
     sync_time();
 
-    cfgHTTPS.url = CONFIG_FIRMWARE_URL;
+    cfgHTTPS.url = CONFIG_NEW_FIRMWARE_URL;
     cfgHTTPS.crt_bundle_attach = esp_crt_bundle_attach;
     cfgHTTPS.timeout_ms = CONFIG_OTA_RECV_TIMEOUT;
     cfgHTTPS.keep_alive_enable = true;
