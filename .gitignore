@@ -7,7 +7,6 @@ cmake_install.cmake
 
 # Config artifacts
 sdkconfig.old
-sdkconfig.defaults
 sdkconfig.ci
 sdkconfig.ci.dualchannel
 
@@ -34,7 +33,5 @@ Thumbs.db
 # Dependencies
 dependencies.lock
 
-sdkconfig
-
 # Dev
-wifi_notes.txt
+sdkconfig
