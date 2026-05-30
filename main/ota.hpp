@@ -10,12 +10,14 @@ class Ota {
     Ota(const Ota &) = delete;
     Ota &operator=(const Ota &) = delete;
 
+    void init();
+    void deinit();
+
     esp_err_t update();
     static void mark_current_version_valid();
 
   private:
-    Ota();
-    ~Ota();
+    Ota() {};
 
     void config_https();
     static esp_err_t validate_image_header(const esp_app_desc_t *new_app_info);

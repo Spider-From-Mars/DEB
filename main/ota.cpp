@@ -19,7 +19,7 @@ Ota &Ota::get_instance() {
     return instance;
 }
 
-Ota::Ota() {
+void Ota::init() {
     if (WifiDriver::get_instance().init()) {
         ESP_LOGE(TAG, "Failed to init WiFi driver");
     } else {
@@ -41,13 +41,18 @@ Ota::Ota() {
     }
 }
 
-Ota::~Ota() { WifiDriver::get_instance().deinit(); }
+void Ota::deinit() {
+    ESP_LOGI(TAG, "Deinit Ota and WiFi driver");
+
+    WifiDriver::get_instance().deinit();
+}
 
 void Ota::config_https() {
     sync_time();
 
     cfgHTTPS.url = CONFIG_NEW_FIRMWARE_URL;
     cfgHTTPS.crt_bundle_attach = esp_crt_bundle_attach;
+    cfgHTTPS.buffer_size = 4096;
     cfgHTTPS.timeout_ms = CONFIG_OTA_RECV_TIMEOUT;
     cfgHTTPS.keep_alive_enable = true;
     cfgHTTPS.buffer_size = CONFIG_OTA_BUF_SIZE;
