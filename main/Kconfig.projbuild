@@ -3,28 +3,28 @@ menu "MIDI Wheel Calibration"
     config ADC_RAW_MIN
         int "ADC Raw Minimum (0-4095)"
         range 0 4095
-        default 1150
+        default 1183
         help
             The ADC raw value when the wheel is at the bottom.
 
     config ADC_RAW_MAX
         int "ADC Raw Maximum (0-4095)"
         range 0 4095
-        default 2520
+        default 2615
         help
             The ADC raw value when the wheel is at the top.
 
     config ADC_MV_MIN
         int "ADC Millivolts Minimum (mV)"
         range 0 3300
-        default 995
+        default 1030
         help
             The calibrated millivolts when the wheel is at the bottom.
 
     config ADC_MV_MAX
         int "ADC Millivolts Maximum (mV)"
         range 0 3300
-        default 2150
+        default 2235
         help
             The calibrated millivolts when the wheel is at the top.
 

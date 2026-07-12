@@ -86,7 +86,7 @@ void midi_producer_task(void *pvParametes) {
         processor.update();
 
         try_send_msg(old_mod_value, processor.get_modulation_value(), &mod_msg);
-        // try_send_msg(old_pitch_value, processor.get_pitch_value(), &pitch_msg);
+        try_send_msg(old_pitch_value, processor.get_pitch_value(), &pitch_msg);
 
         vTaskDelayUntil(&xLastWakeTime, xFrequency);
     }

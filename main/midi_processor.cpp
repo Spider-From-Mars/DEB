@@ -18,11 +18,16 @@ int AnalogMidiProcessor::map_to_range(
     float input_value, int in_min, int in_max, int out_min, int out_max
 ) {
     if (input_value <= in_min)
-        return 0;
+        return out_min;
     else if (input_value >= in_max)
         return out_max;
 
-    return static_cast<int>(out_min + (input_value - in_min) * out_max / (in_max - in_min) + 0.5f);
+    float in_range = static_cast<float>(in_max - in_min);
+    float out_range = static_cast<float>(out_max - out_min);
+
+    float mapped = out_min + ((input_value - in_min) * out_range / in_range);
+
+    return static_cast<int>(mapped + 0.5f);
 }
 
 void AnalogMidiProcessor::update_modulation_midi_value() {
@@ -42,19 +47,19 @@ void AnalogMidiProcessor::update_pitch_midi_value() {
 
     adc_value = pitch_filter.process(adc_value);
     auto adc_range = adc.get_adc_range();
-
-    static constexpr int WHEEL_DEADZONE{40}, MIDI_CENTER{8192}, MIDI_MAX{16383};
+    static constexpr int WHEEL_DEADZONE{70}, MIDI_CENTER{8192}, MIDI_MAX{16383};
     const int WHEEL_CENTER = (adc_range.first + adc_range.second) / 2;
 
-    if (adc_value < (WHEEL_CENTER - WHEEL_DEADZONE)) {
-        pitch_value =
-            map_to_range(adc_value, adc_range.first, WHEEL_CENTER - WHEEL_DEADZONE, 0, MIDI_CENTER);
-    } else if (adc_value > (WHEEL_CENTER + WHEEL_DEADZONE)) {
-        pitch_value = map_to_range(
-            adc_value, WHEEL_CENTER + WHEEL_DEADZONE, adc_range.second, MIDI_CENTER, MIDI_MAX
-        );
-    } else {
+    if ((adc_value < (WHEEL_CENTER + WHEEL_DEADZONE)) &&
+        adc_value > (WHEEL_CENTER - WHEEL_DEADZONE)) {
         pitch_value = MIDI_CENTER;
+    } else {
+        // При вращении колеса вверх, значение потенциометра уменьшается
+        // Так же при вращении вниз, сигнал увеличивается.
+        // Из-за этого надо делать перерасчет adc_value
+        auto delta = WHEEL_CENTER - adc_value;
+        adc_value = WHEEL_CENTER + delta;
+        pitch_value = map_to_range(adc_value, adc_range.first, adc_range.second, 0, MIDI_MAX);
     }
 }
 
