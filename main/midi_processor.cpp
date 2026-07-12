@@ -17,9 +17,10 @@ AnalogMidiProcessor::AnalogMidiProcessor() {}
 int AnalogMidiProcessor::map_to_range(
     float input_value, int in_min, int in_max, int out_min, int out_max
 ) {
-    if (input_value <= in_min)
+    static constexpr short MARGIN{30};
+    if (input_value - MARGIN <= in_min)
         return out_min;
-    else if (input_value >= in_max)
+    else if (input_value + MARGIN >= in_max)
         return out_max;
 
     float in_range = static_cast<float>(in_max - in_min);
@@ -47,18 +48,19 @@ void AnalogMidiProcessor::update_pitch_midi_value() {
 
     adc_value = pitch_filter.process(adc_value);
     auto adc_range = adc.get_adc_range();
-    static constexpr int WHEEL_DEADZONE{70}, MIDI_CENTER{8192}, MIDI_MAX{16383};
+    static constexpr int DEADZONE_TOP{20}, DEADZONE_BOTTOM{120}, MIDI_CENTER{8192}, MIDI_MAX{16383};
     const int WHEEL_CENTER = (adc_range.first + adc_range.second) / 2;
 
-    if ((adc_value < (WHEEL_CENTER + WHEEL_DEADZONE)) &&
-        adc_value > (WHEEL_CENTER - WHEEL_DEADZONE)) {
+    // При вращении колеса вверх, значение потенциометра уменьшается
+    // Так же при вращении вниз, сигнал увеличивается.
+    // Из-за этого надо делать перерасчет adc_value
+    auto delta = WHEEL_CENTER - adc_value;
+    adc_value = WHEEL_CENTER + delta;
+
+    if ((adc_value < (WHEEL_CENTER + DEADZONE_TOP)) &&
+        adc_value > (WHEEL_CENTER - DEADZONE_BOTTOM)) {
         pitch_value = MIDI_CENTER;
     } else {
-        // При вращении колеса вверх, значение потенциометра уменьшается
-        // Так же при вращении вниз, сигнал увеличивается.
-        // Из-за этого надо делать перерасчет adc_value
-        auto delta = WHEEL_CENTER - adc_value;
-        adc_value = WHEEL_CENTER + delta;
         pitch_value = map_to_range(adc_value, adc_range.first, adc_range.second, 0, MIDI_MAX);
     }
 }
