@@ -35,3 +35,6 @@ dependencies.lock
 
 # Dev
 sdkconfig
+
+# Other
+firmware_help.txt
